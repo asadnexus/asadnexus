@@ -2,9 +2,9 @@ name: Update README Time
 
 on:
   schedule:
-    # Proti 5 minute por por cholbe
+    # Every 1 minutes
     - cron: '*/5 * * * *'
-  workflow_dispatch: # Actions tab theke manually chalate parben
+  workflow_dispatch: # Can be triggered manually from Actions tab
 
 jobs:
   update-readme:
@@ -16,11 +16,10 @@ jobs:
         with:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SHOW_TIME: "true"
-          TIME_ZONE: "Asia/Dhaka"
+          TIMEZONE: "Asia/Dhaka"
           DATE_FORMAT: "dddd, mmmm dS, yyyy, h:MM:ss TT"
-          # Nicher egula dewa lagbe, tai ekta dummy value diye dichhi
           WAKATIME_API_KEY: "DUMMY_VALUE"
-          SHOW_PROFILE_VIEWS: "False"
-          SHOW_LINES_OF_CODE: "False"
-          SHOW_PROJECTS: "False"
-          SHOW_LOC_CHART: "False"
+          SHOW_PROFILE_VIEWS: "false"
+          SHOW_LINES_OF_CODE: "false"
+          SHOW_PROJECTS: "false"
+          SHOW_LOC_CHART: "false"
