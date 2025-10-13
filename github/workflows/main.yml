@@ -1,0 +1,26 @@
+name: Update README Time
+
+on:
+  schedule:
+    # Proti 5 minute por por cholbe
+    - cron: '*/5 * * * *'
+  workflow_dispatch: # Actions tab theke manually chalate parben
+
+jobs:
+  update-readme:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Update time in README
+        uses: bpi-aus/waka-readme-stats@master
+        with:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHOW_TIME: "true"
+          TIME_ZONE: "Asia/Dhaka"
+          DATE_FORMAT: "dddd, mmmm dS, yyyy, h:MM:ss TT"
+          # Nicher egula dewa lagbe, tai ekta dummy value diye dichhi
+          WAKATIME_API_KEY: "DUMMY_VALUE"
+          SHOW_PROFILE_VIEWS: "False"
+          SHOW_LINES_OF_CODE: "False"
+          SHOW_PROJECTS: "False"
+          SHOW_LOC_CHART: "False"
