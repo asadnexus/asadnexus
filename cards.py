@@ -61,6 +61,8 @@ def stack():
 # From github.com/asadnexus?tab=achievements. A new one is added here by hand: GitHub has no list to ask.
 BADGES = [
     ("pull-shark", "Pull Shark x2", "Opened pull requests that were merged"),
+    ("pair-extraordinaire", "Pair Extraordinaire", "Coauthored a merged pull request"),
+    ("quickdraw", "Quickdraw", "Closed something within 5 minutes"),
     ("yolo", "YOLO", "Merged a pull request without a review"),
 ]
 
