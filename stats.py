@@ -3,10 +3,11 @@
 Counts every repository of the owner and of ORGS, private ones too; only totals are kept, never a
 repository's name. Forks are left out: their code is somebody else's.
 
-It runs on GitHub (cards.yml) with two tokens that read names, languages and totals, no code. They see
-private contributions only as the profile shows them, so a much smaller total never replaces a larger
-one. Private commits and pull requests are not in what they see: data/base.json holds the full count of
-one day, and what came to the main branches since is added to it.
+It runs on GitHub (cards.yml). Contributions are read as a visitor of the profile sees them, with the
+Action's own token: private ones are in it while the owner shows them there ("Private contributions").
+The two STATS_TOKENs read the names and languages of private repositories, no code. How many private
+commits and pull requests there are nobody shows: data/base.json holds the full count of one day, and
+what came to the main branches since is added to it.
 """
 import json
 import os
@@ -18,6 +19,7 @@ from pathlib import Path
 DATA = Path(__file__).resolve().parent / "data/profile.js"
 ORGS = ["Nexa-Cowork"]
 BASE = DATA.parent / "base.json"
+VISITOR = os.environ["GITHUB_TOKEN"]
 MINE = os.environ["STATS_TOKEN"]
 THEIRS = os.environ["STATS_TOKEN_ORG"]
 LEVELS = ["NONE", "FIRST_QUARTILE", "SECOND_QUARTILE", "THIRD_QUARTILE", "FOURTH_QUARTILE"]
@@ -89,18 +91,19 @@ def say(first, last, today):
     return text(first) if first == last else f"{text(first)} - {text(last)}"
 
 
-def contributions(token, joined):
+def contributions(token, login, joined):
     """What the token counts: every day, each year, commits and pull requests."""
     now, days, years, commits, pulls = datetime.now(timezone.utc), [], {}, 0, 0
     for year in range(joined.year, now.year + 1):
         part = ask(
             token,
-            """query($from: DateTime!, $to: DateTime!) { viewer { contributionsCollection(from: $from, to: $to) {
+            """query($login: String!, $from: DateTime!, $to: DateTime!) { user(login: $login) { contributionsCollection(from: $from, to: $to) {
               totalCommitContributions totalPullRequestContributions
               contributionCalendar { totalContributions weeks { contributionDays {
                 date contributionCount contributionLevel } } } } } }""",
+            login=login,
             **{"from": f"{year}-01-01T00:00:00Z", "to": f"{year}-12-31T23:59:59Z"},
-        )["viewer"]["contributionsCollection"]
+        )["user"]["contributionsCollection"]
         calendar = part["contributionCalendar"]
         years[str(year)] = calendar["totalContributions"]
         commits += part["totalCommitContributions"]
@@ -114,7 +117,15 @@ def contributions(token, joined):
     today = max(now.date(), max((d[0] for d in days if d[1]), default=now.date()))
     days = [d for d in days if joined <= d[0] <= today]
     longest, current = streaks(days, today)
+    # The number and the first day GitHub itself writes above the calendar.
+    year = ask(
+        token,
+        """query($login: String!) { user(login: $login) { contributionsCollection { contributionCalendar {
+          totalContributions weeks { firstDay } } } } }""",
+        login=login,
+    )["user"]["contributionsCollection"]["contributionCalendar"]
     return {
+        "lastYear": {"total": year["totalContributions"], "from": year["weeks"][0]["firstDay"]},
         "numbers": [
             (sum(years.values()), "Total Contributions", f"{joined:%b} {joined.day}, {joined.year} - Present"),
             (current[0], "Current Streak", say(*current[1:], today)),
@@ -150,7 +161,7 @@ def main():
         colors[edge["node"]["name"]] = edge["node"]["color"]
 
     old = json.loads(DATA.read_text("utf-8").removeprefix("window.PROFILE = ").rstrip().rstrip(";")) if DATA.exists() else {}
-    seen = contributions(MINE, date.fromisoformat(me["createdAt"][:10]))
+    seen = contributions(VISITOR, me["login"], date.fromisoformat(me["createdAt"][:10]))
     page = {
         **merged(old, seen),
         "commits": base["commits"] + max(0, main_now - base["main"]),

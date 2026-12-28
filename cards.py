@@ -103,9 +103,11 @@ def calendar(data):
         ("wide", 515, 365, "in the last year", 8.6, 42),
         ("narrow", 340, 181, "in the last 6 months", 10.6, 46),
     ):
-        shown = [d for d in days if d[0] >= last - timedelta(days=back)]
+        year = shape == "wide"
+        begin = date.fromisoformat(data["lastYear"]["from"]) if year else last - timedelta(days=back)
+        shown = [d for d in days if d[0] >= begin]
         start = shown[0][0] - timedelta(days=(shown[0][0].weekday() + 1) % 7)
-        total, size = sum(d[1] for d in shown), step - 1.8
+        total, size = data["lastYear"]["total"] if year else sum(d[1] for d in shown), step - 1.8
         body = text(16, 30, f"{total:,} contributions {words}", 15, weight=600)
         for row, name in ((1, "Mon"), (3, "Wed"), (5, "Fri")):
             body += text(16, 70 + step * row + size - 1, name, 11, MUTED)
