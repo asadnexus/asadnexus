@@ -1,4 +1,4 @@
-"""Draws this README's cards in img/ from the real numbers next door (asadnexus.github.io), which it only reads.
+"""Draws this README's cards in img/ from data/profile.js, which stats.py writes.
 
 Every card has two shapes: `wide` for a computer, `narrow` for a phone.
 Both are drawn at the size they are shown in, so no letter is smaller than 11 pixels.
@@ -11,7 +11,6 @@ from html import escape
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-REAL = HERE.parent / "asadnexus.github.io"
 # GitHub's own dark surface and greens: the calendar leads, everything else follows it.
 CARD, LINE, TEXT, MUTED, TRACK = "#0d1117", "#30363d", "#e6edf3", "#9198a1", "#161b22"
 GREENS = ["#161b22", "#0e4429", "#006d32", "#26a641", "#39d353"]
@@ -126,16 +125,13 @@ def calendar(data):
 
 
 def stats(data):
-    # The page's data has no commits and pull requests; the real card says them in its label.
-    said = re.search(r'aria-label="([^"]*)"', (REAL / "cards/stats.svg").read_text("utf-8"))[1]
-    number = lambda name: int(re.search(rf"{name}: ([\d,]+)", said)[1].replace(",", ""))
     (total, _, since), (now, _, now_on), (longest, _, when) = data["numbers"]
     joined = date.fromisoformat(data["first"])
     sides = [
-        (number("Commits"), "Commits", "private included"),
+        (data["commits"], "Commits", "private included"),
         (total, "Contributions", f"since {joined:%b %Y}"),
         (longest, "Longest streak", when),
-        (number("Pull Requests"), "Pull requests", "private included"),
+        (data["pulls"], "Pull requests", "private included"),
     ]
     label = ", ".join(f"{n}: {v:,}" for v, n, _ in [*sides[:2], (now, "Current streak", ""), *sides[2:]])
 
@@ -160,7 +156,7 @@ def stats(data):
     card("stats-narrow", 340, 376, label, body, below=16)
 
 
-data = json.loads((REAL / "data/profile.js").read_text("utf-8").removeprefix("window.PROFILE = ").rstrip().rstrip(";"))
+data = json.loads((HERE / "data/profile.js").read_text("utf-8").removeprefix("window.PROFILE = ").rstrip().rstrip(";"))
 stack()
 achievements()
 languages(data)
