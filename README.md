@@ -1,65 +1,25 @@
-# 👋 Hi, I'm Asadullah Mahmud
+<!-- Below 1295 pixels each wide card gives way to a narrow one. The lines are broken inside the tags: a space between two pictures would be seen. -->
+<p align="center"><img width="140" height="140" src="img/photo.png" alt="Portrait of Asadullah Mahmud"></p>
 
-🎯 **Self-taught Python Developer & Automation Enthusiast** | Aspiring **AI Engineer** 🚀 I build tools that save time, automate boring stuff, and solve real-world problems.
+<h3 align="center">Asadullah Mahmud</h3>
 
----
+<p align="center">
+<a href="mailto:asadullahmahmud2004@outlook.com"><img width="36" height="36" src="img/gmail.svg" alt="Email me"></a>
+<a href="https://linkedin.com/in/asadnexus"><img width="36" height="36" src="img/linkedin.svg" alt="LinkedIn"></a>
+<a href="https://twitter.com/asadnexus37"><img width="36" height="36" src="img/twitter.svg" alt="Twitter"></a>
+<a href="https://github.com/asadnexus"><img width="36" height="36" src="img/github.svg" alt="GitHub"></a>
+</p>
 
-## 🌍 Profile Visitors
+<p align="center"><b>AI Automation Engineer | LLMs · RAG · NLP · Agent Infrastructure | Python · APIs · n8n&nbsp;·&nbsp;Supabase&nbsp;·&nbsp;PostgreSQL</b></p>
 
-![Visitor Count](https://komarev.com/ghpvc/?username=asadnexus&label=Visitors&color=blue&style=flat-square)
+<p align="center">I build AI agents and automation systems that do real work: customer replies on WhatsApp and Messenger, social scheduling and publishing, CRM pipelines, and business operations that run 24/7 on small hardware.</p>
 
----
+<p align="center">Lightweight by default. Speed is respect. Own your channels.</p>
 
-## 🕒 Real-time Digital Clock
+<p align="center"><picture><source media="(max-width: 1294px)" srcset="img/none.svg"><img src="img/stack-wide.svg" alt="Languages: Python, Rust, TypeScript. AI: LLMs, retrieval (RAG), NLP, agent infrastructure. Data and automation: PostgreSQL, Supabase, n8n, Docker. Every day: Claude Code, Claude, ChatGPT, Muse."></picture><picture><source media="(min-width: 1295px)" srcset="img/none.svg"><img src="img/stack-narrow.svg" alt=""></picture><br
+><picture><source media="(max-width: 1294px)" srcset="img/none.svg"><img src="img/contributions-wide.svg" alt="Calendar of my contributions in the last year, private work included"></picture
+><picture><source media="(max-width: 1294px)" srcset="img/none.svg"><img src="img/languages-wide.svg" alt="Most used languages, by share of code"></picture><picture><source media="(min-width: 1295px)" srcset="img/none.svg"><img src="img/contributions-narrow.svg" alt=""></picture><br
+><picture><source media="(max-width: 1294px)" srcset="img/none.svg"><img src="img/stats-wide.svg" alt="Commits, contributions, current streak, longest streak and pull requests"></picture><picture><source media="(min-width: 1295px)" srcset="img/none.svg"><img src="img/stats-narrow.svg" alt=""></picture><br
+><picture><source media="(min-width: 1295px)" srcset="img/none.svg"><img src="img/languages-narrow.svg" alt=""></picture></p>
 
-⏰ **Current Time in Dhaka, Bangladesh:**
-Monday, October 13th, 2025, 10:09:30 AM
----
-
-## 📊 Productivity Tracker
-
-- ✅ **Today’s Progress:** ![Today](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/asadnexus/asadnexus/main/.github/today.json)
-- 📅 **Last 7 Days:** ![Weekly](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/asadnexus/asadnexus/main/.github/week.json)
-
----
-
-## 🎓 Certificates & Achievements
-
-- [Google Data Analytics Certificate](https://your-certificate-link.com)
-- [Python for Everybody – Coursera](https://your-certificate-link.com)
-- [AI Automation Workshop](https://your-certificate-link.com)
-
----
-
-## 📄 CV & Experience
-
-📌 **[Download My CV](https://drive.google.com/file/d/1lrVK44NBYWK8bt6qYaiiWbhdVXmZS541/view?usp=drivesdk)**
-- 📝 Excel / PDF automation projects
-- 🌐 Full-stack scraping apps
-- 🤖 AI experiments (beginner ML & automation)
-
----
-
-## 🚀 Featured Projects
-
-| Project Name          | Description                                 | GitHub Link                                                 |
-| ----------------------| ------------------------------------------- | ----------------------------------------------------------- |
-| **Invoice Generator** | Generates invoices from Excel files          | [🔗 View](https://github.com/asad-ai-dev/invoice-generator) |
-| **Web Scraper** | Scrapes product data from websites           | [🔗 View](https://github.com/asad-ai-dev/web-scraper)       |
-| **Contact Book** | CLI app to manage contacts                   | [🔗 View](https://github.com/asad-ai-dev/contact-book)      |
-
----
-
-## 🔥 GitHub Stats
-
-[![GitHub Streak](https://streak-stats.demolab.com/?user=asadnexus&theme=radical&border_radius=10)](https://git.io/streak-stats)  
-![Asad's GitHub Stats](https://github-readme-stats.vercel.app/api?username=asadnexus&show_icons=true&theme=radical)  
-![Top Langs](https://github-readme-stats.vercel.app/api/top-langs/?username=asadnexus&layout=compact&theme=radical)
-
----
-
-## 🌐 Let's Connect
-
-- 🔗 [LinkedIn](https://linkedin.com/in/asadnexus)
-- 🐦 [Twitter](https://twitter.com/asadnexus37)
-- 📬 [Email](mailto:asadullahmahmud2004@outlook.com)
+<p align="center">Have a project or a job in mind? <a href="mailto:asadullahmahmud2004@outlook.com">Write to me</a> or see <a href="https://asadnexus.github.io/">my portfolio</a>.</p>
