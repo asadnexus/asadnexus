@@ -3,9 +3,10 @@
 Counts every repository of the owner and of ORGS, private ones too; only totals are kept, never a
 repository's name. Forks are left out: their code is somebody else's.
 
-On GitHub (cards.yml) it runs with two tokens that read names and languages, no code: STATS_TOKEN and
-STATS_TOKEN_ORG. They see private work only as the profile shows it, so what they count never replaces
-a larger number. On the owner's computer GH_TOKEN sees everything, and its numbers always stand.
+It runs on GitHub (cards.yml) with two tokens that read names, languages and totals, no code. They see
+private contributions only as the profile shows them, so a much smaller total never replaces a larger
+one. Private commits and pull requests are not in what they see: data/base.json holds the full count of
+one day, and what came to the main branches since is added to it.
 """
 import json
 import os
@@ -16,13 +17,13 @@ from pathlib import Path
 
 DATA = Path(__file__).resolve().parent / "data/profile.js"
 ORGS = ["Nexa-Cowork"]
-FULL = os.environ.get("GH_TOKEN")
-MINE = FULL or os.environ["STATS_TOKEN"]
-THEIRS = FULL or os.environ["STATS_TOKEN_ORG"]
+BASE = DATA.parent / "base.json"
+MINE = os.environ["STATS_TOKEN"]
+THEIRS = os.environ["STATS_TOKEN_ORG"]
 LEVELS = ["NONE", "FIRST_QUARTILE", "SECOND_QUARTILE", "THIRD_QUARTILE", "FOURTH_QUARTILE"]
 REPOS = """repositories(first: 100, after: $after, %s) {
   pageInfo { hasNextPage endCursor }
-  nodes { isFork stargazerCount languages(first: 100) { edges { size node { name color } } } } }"""
+  nodes { nameWithOwner isFork languages(first: 100) { edges { size node { name color } } } } }"""
 
 
 def ask(token, query, **variables):
@@ -37,6 +38,18 @@ def ask(token, query, **variables):
     if body.get("errors"):
         raise SystemExit(f"GitHub refused: {body['errors'][0]['message']}")
     return body["data"]
+
+
+def on_main(token, repo, login):
+    """The person's commits on the repository's main branch."""
+    request = urllib.request.Request(
+        f"https://api.github.com/repos/{repo}/contributors?per_page=100",
+        headers={"Authorization": f"Bearer {token}", "User-Agent": "profile-cards"},
+    )
+    with urllib.request.urlopen(request, timeout=60) as answer:
+        # An empty repository answers with nothing at all.
+        people = json.loads(answer.read() or b"[]")
+    return sum(p["contributions"] for p in people if p.get("login") == login)
 
 
 def repos(token, owner, query, **variables):
@@ -116,20 +129,21 @@ def contributions(token, joined):
     }
 
 
-def merged(old, new, full):
-    """`new` over `old`. Without full sight a smaller total means private work it cannot see."""
-    if full or not old:
-        return new
-    kept = {name: max(old.get(name, 0), new[name]) for name in ("commits", "pulls")}
-    return {**(new if new["numbers"][0][0] >= old["numbers"][0][0] else old), **kept}
+def merged(old, new):
+    """`new` over `old`, unless private work is hidden from it. A few fewer are GitHub's own recount."""
+    if old and new["numbers"][0][0] < 0.95 * old["numbers"][0][0]:
+        return old
+    return new
 
 
 def main():
-    me = ask(MINE, "{ viewer { createdAt } }")["viewer"]
+    me = ask(MINE, "{ viewer { login createdAt } }")["viewer"]
     mine = list(repos(MINE, "viewer", "query($after: String) { viewer { %s } }" % (REPOS % "ownerAffiliations: OWNER")))
     for org in ORGS:
         query = "query($after: String, $org: String!) { organization(login: $org) { %s } }" % (REPOS % "isFork: false")
         mine += repos(THEIRS, "organization", query, org=org)
+    base = json.loads(BASE.read_text("utf-8"))
+    main_now = sum(on_main(THEIRS if r["nameWithOwner"].split("/")[0] in ORGS else MINE, r["nameWithOwner"], me["login"]) for r in mine)
     sizes, colors = Counter(), {}
     for edge in (e for r in mine for e in r["languages"]["edges"]):
         sizes[edge["node"]["name"]] += edge["size"]
@@ -138,14 +152,16 @@ def main():
     old = json.loads(DATA.read_text("utf-8").removeprefix("window.PROFILE = ").rstrip().rstrip(";")) if DATA.exists() else {}
     seen = contributions(MINE, date.fromisoformat(me["createdAt"][:10]))
     page = {
-        **merged(old, seen, bool(FULL)),
+        **merged(old, seen),
+        "commits": base["commits"] + max(0, main_now - base["main"]),
+        "pulls": base["pulls"] + max(0, seen["pulls"] - base["pulls_seen"]),
         "updated": f"{datetime.now(timezone.utc):%d %b %Y}",
         "languages": [(name, round(share, 1), colors.get(name) or "#8b949e") for name, share in shares(sizes)],
     }
     DATA.parent.mkdir(exist_ok=True)
     DATA.write_text(f"window.PROFILE = {json.dumps(page, ensure_ascii=False)};\n", "utf-8")
     # The log of a public repository is public: totals only.
-    print("repositories", len(mine), "| contributions seen", seen["numbers"][0][0], "shown", page["numbers"][0][0], "| commits shown", page["commits"])
+    print("repositories", len(mine), "| contributions seen", seen["numbers"][0][0], "shown", page["numbers"][0][0], "| commits on main", main_now, "shown", page["commits"], "| pull requests", page["pulls"])
 
 
 if __name__ == "__main__":
@@ -153,7 +169,6 @@ if __name__ == "__main__":
     d = [date(2026, 1, n) for n in range(1, 7)]
     runs = [(d[0], 1, 1), (d[1], 2, 1), (d[2], 0, 0), (d[3], 1, 1), (d[4], 1, 1), (d[5], 0, 0)]
     assert streaks(runs, d[5]) == ((2, d[0], d[1]), (2, d[3], d[4]))
-    small, large = ({"numbers": [(n,)], "commits": n, "pulls": 1} for n in (5, 9))
-    assert merged(large, small, False)["numbers"] == [(9,)] and merged(large, small, True) == small
-    assert merged(small, large, False) == large
+    few, many, nearly = ({"numbers": [(n,)]} for n in (97, 1220, 1218))
+    assert merged(many, few) == many and merged(many, nearly) == nearly and merged({}, few) == few
     main()

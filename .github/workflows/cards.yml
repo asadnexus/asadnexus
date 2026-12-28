@@ -2,7 +2,7 @@ name: Refresh the numbers
 
 on:
   schedule:
-    - cron: '7,22,37,52 * * * *' # GitHub may start it later; a commit only when something changed
+    - cron: '7 */2 * * *' # every two hours; a commit only when something changed
   workflow_dispatch:
 
 permissions:
