@@ -3,6 +3,7 @@
 Every card has two shapes: `wide` for a computer, `narrow` for a phone.
 Both are drawn at the size they are shown in, so no letter is smaller than 11 pixels.
 """
+import base64
 import json
 import re
 from datetime import date, timedelta
@@ -58,6 +59,25 @@ def stack():
         card(f"stack-{shape}", width, 62 + 148 * (4 // columns) - 14, label, body, below=16)
 
 
+# From github.com/asadnexus?tab=achievements. A new one is added here by hand: GitHub has no list to ask.
+BADGES = [
+    ("pull-shark", "Pull Shark x2", "Opened pull requests that were merged"),
+    ("yolo", "YOLO", "Merged a pull request without a review"),
+]
+
+
+def achievements():
+    label = "GitHub achievements. " + ". ".join(f"{name}: {why}" for _, name, why in BADGES)
+    for shape, width, columns in (("wide", 846, 2), ("narrow", 340, 1)):
+        cell, body = (width - 32) // columns, text(16, 30, "GitHub achievements", 15, weight=600)
+        for i, (file, name, why) in enumerate(BADGES):
+            x, y = 16 + cell * (i % columns), 46 + 72 * (i // columns)
+            picture = base64.b64encode((HERE / f"badges/{file}.webp").read_bytes()).decode()
+            body += f'<image x="{x}" y="{y}" width="60" height="60" href="data:image/webp;base64,{picture}"/>'
+            body += text(x + 76, y + 26, name, 14, weight=600) + text(x + 76, y + 46, why, 12.5, MUTED)
+        card(f"achievements-{shape}", width, 46 + 72 * -(-len(BADGES) // columns) + 2, label, body, below=16)
+
+
 def languages(data):
     known = data["languages"]
     rows = [r for r in known if r[0] != "Other"][:5]
@@ -90,12 +110,15 @@ def calendar(data):
         body = text(16, 30, f"{total:,} contributions {words}", 15, weight=600)
         for row, name in ((1, "Mon"), (3, "Wed"), (5, "Fri")):
             body += text(16, 70 + step * row + size - 1, name, 11, MUTED)
+        squares = [""] * 5
         for day, _, level in shown:
             week, row = divmod((day - start).days, 7)
             x, y = left + step * week, 70 + step * row
-            body += f'<rect x="{x:.1f}" y="{y:.1f}" width="{size:.1f}" height="{size:.1f}" rx="1.5" fill="{GREENS[level]}"/>'
+            squares[level] += f"M{x + .7:.1f} {y + .7:.1f}h{size - 1.4:.1f}v{size - 1.4:.1f}h-{size - 1.4:.1f}z"
             if day.day == 1 and (last - day).days > 14:
                 body += text(f"{x:.1f}", 61, f"{day:%b}", 11, MUTED)
+        # One path for each green: a sixth of the size of 366 squares. The stroke rounds the corners.
+        body += "".join(f'<path fill="{c}" stroke="{c}" stroke-width="1.4" stroke-linejoin="round" d="{d}"/>' for c, d in zip(GREENS, squares) if d)
         bottom = 70 + step * 7 + 18
         body += text(width - 90, bottom, "Less", 11, MUTED, "end") + text(width - 16, bottom, "More", 11, MUTED, "end")
         body += "".join(f'<rect x="{width - 84 + 8 * i}" y="{bottom - 7}" width="7" height="7" rx="1.5" fill="{c}"/>' for i, c in enumerate(GREENS))
@@ -139,6 +162,7 @@ def stats(data):
 
 data = json.loads((REAL / "data/profile.js").read_text("utf-8").removeprefix("window.PROFILE = ").rstrip().rstrip(";"))
 stack()
+achievements()
 languages(data)
 calendar(data)
 stats(data)
