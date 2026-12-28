@@ -117,15 +117,16 @@ def contributions(token, login, joined):
     today = max(now.date(), max((d[0] for d in days if d[1]), default=now.date()))
     days = [d for d in days if joined <= d[0] <= today]
     longest, current = streaks(days, today)
-    # The number and the first day GitHub itself writes above the calendar.
+    # The first day of the calendar on the profile. Its ready-made total is hours old: the days are not.
     year = ask(
         token,
         """query($login: String!) { user(login: $login) { contributionsCollection { contributionCalendar {
-          totalContributions weeks { firstDay } } } } }""",
+          weeks { firstDay } } } } }""",
         login=login,
     )["user"]["contributionsCollection"]["contributionCalendar"]
+    begin = year["weeks"][0]["firstDay"]
     return {
-        "lastYear": {"total": year["totalContributions"], "from": year["weeks"][0]["firstDay"]},
+        "lastYear": {"total": sum(d[1] for d in days if d[0].isoformat() >= begin), "from": begin},
         "numbers": [
             (sum(years.values()), "Total Contributions", f"{joined:%b} {joined.day}, {joined.year} - Present"),
             (current[0], "Current Streak", say(*current[1:], today)),
